@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>내면 다이어리 · 모바일 체크리스트</title>
+  <style>
+    :root{
+      --bg:#f7f7fb; --card:#ffffff; --ink:#1f2430; --sub:#6b7280; --line:#e5e7eb; --accent:#4f46e5; --ok:#10b981; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif; background:var(--bg); color:var(--ink)}
+    header{position:sticky; top:0; backdrop-filter:saturate(1.2) blur(8px); background:rgba(247,247,251,.8); border-bottom:1px solid var(--line);}
+    .wrap{max-width:760px; margin:0 auto; padding:18px}
+    h1{font-size:20px; margin:8px 0}
+    .sub{color:var(--sub); font-size:13px}
+    .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:12px 0}
+    .row{display:flex; gap:8px; flex-wrap:wrap}
+    label{font-weight:600; display:block; margin-bottom:8px}
+    input[type="text"], textarea, select{width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:16px; background:#fff}
+    textarea{min-height:88px; resize:vertical}
+    .pill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:#fff; cursor:pointer; user-select:none}
+    .pill input{accent-color:var(--accent)}
+    .grid-3{display:grid; grid-template-columns:1fr; gap:10px}
+    @media(min-width:560px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+    .actions{display:flex; gap:10px; flex-wrap:wrap}
+    button{appearance:none; border:none; border-radius:12px; padding:12px 16px; font-size:16px; cursor:pointer}
+    .primary{background:var(--accent); color:#fff}
+    .ghost{background:#fff; border:1px solid var(--line)}
+    .ok{background:var(--ok); color:#fff}
+    .warn{background:var(--warn); color:#111}
+    .hint{font-size:12px; color:var(--sub); margin-top:6px}
+    .history-item{padding:12px; border:1px solid var(--line); border-radius:12px; margin-top:8px; background:#fff}
+    details summary{cursor:pointer; font-weight:600}
+    .footer{color:var(--sub); font-size:12px; text-align:center; padding:24px 0}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>내면 다이어리 · 모바일 체크리스트</h1>
+      <div class="sub">하루 5–10분 · 내 마음을 알아차리고 다정하게 기록해요</div>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+    <div class="card">
+      <label for="date">기록 날짜</label>
+      <input type="date" id="date" />
+      <div class="hint">다른 날을 회고할 수도 있어요.</div>
+    </div>
+
+    <div class="card">
+      <label>1) 오늘의 마음 날씨</label>
+      <div class="row" id="weather">
+        <!-- radio pills -->
+      </div>
+      <label style="margin-top:12px">이유</label>
+      <textarea id="weatherReason" placeholder="오늘 마음이 그렇게 느껴진 이유는…"></textarea>
+    </div>
+
+    <div class="card">
+      <label>2) 내 마음의 소리</label>
+      <textarea id="innerVoice" placeholder="예: ‘나 오늘 조금 힘들었어’, ‘괜찮아, 그래도 해냈잖아’"></textarea>
+    </div>
+
+    <div class="card">
+      <label>3) 괴로움이 있었다면</label>
+      <input type="text" id="painEvent" placeholder="어떤 일이었나요?" />
+      <div class="row" style="margin-top:10px">
+        <select id="painEmotion" aria-label="감정">
+          <option value="">느낀 감정 선택</option>
+          <option>서운함</option>
+          <option>두려움</option>
+          <option>화남</option>
+          <option>외로움</option>
+          <option>불안</option>
+          <option>슬픔</option>
+          <option>죄책감</option>
+          <option>피곤함</option>
+        </select>
+      </div>
+      <label style="margin-top:10px">그 마음에게 해주고 싶은 말</label>
+      <textarea id="painKindWords" placeholder="예: ‘그때 나는 ___해서 ___했구나. 이제 괜찮아, 내가 네 곁에 있어.’"></textarea>
+    </div>
+
+    <div class="card">
+      <label>4) 오늘의 고마운 순간 3가지</label>
+      <div class="grid-3">
+        <input type="text" id="g1" placeholder="고마운 순간 1" />
+        <input type="text" id="g2" placeholder="고마운 순간 2" />
+        <input type="text" id="g3" placeholder="고마운 순간 3" />
+      </div>
+    </div>
+
+    <div class="card">
+      <label>5) 나에게 다정한 한마디</label>
+      <textarea id="kindOne" placeholder="예: 오늘도 수고했어, 나."></textarea>
+    </div>
+
+    <div class="card">
+      <label>6) 내일을 위한 다짐</label>
+      <textarea id="pledge" placeholder="예: 내일은 나에게 가장 다정한 사람이 되겠다."></textarea>
+    </div>
+
+    <div class="card actions">
+      <button class="primary" id="saveBtn">저장</button>
+      <button class="ghost" id="clearBtn" title="현재 입력만 지워집니다">입력 초기화</button>
+      <button class="ok" id="shareBtn">요약 공유</button>
+      <button class="warn" id="exportBtn">백업 내보내기</button>
+      <div class="hint">모든 데이터는 이 기기의 브라우저 <b>localStorage</b>에 저장됩니다. 시크릿 모드나 브라우저 데이터 삭제 시 기록이 지워질 수 있어요.</div>
+    </div>
+
+    <div class="card">
+      <details id="historyBox">
+        <summary>📒 내역 보기 / 불러오기</summary>
+        <div id="history"></div>
+      </details>
+    </div>
+
+    <div class="footer">© 내면소통 다이어리 · 오프라인에서도 작동하며, 기기 간 동기화는 되지 않습니다.</div>
+  </main>
+
+  <script>
+    const $ = s=>document.querySelector(s);
+    const $$ = s=>Array.from(document.querySelectorAll(s));
+
+    const weatherOptions = [
+      {key:'sun', label:'맑음 ☀️'},
+      {key:'cloud', label:'흐림 ☁️'},
+      {key:'rain', label:'비 🌧'},
+      {key:'shine', label:'햇살 반짝 ✨'},
+      {key:'rainbow', label:'무지개 🌈'}
+    ];
+
+    function renderWeather(){
+      const box = $('#weather');
+      weatherOptions.forEach((opt,i)=>{
+        const id = 'w_'+opt.key;
+        const wrap = document.createElement('label');
+        wrap.className='pill';
+        wrap.innerHTML = `<input type="radio" name="weather" id="${id}" value="${opt.label}"> <span>${opt.label}</span>`;
+        box.appendChild(wrap);
+      });
+    }
+
+    function todayStr(){
+      const d=new Date();
+      const m=String(d.getMonth()+1).padStart(2,'0');
+      const day=String(d.getDate()).padStart(2,'0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function getForm(){
+      const weather = $$('input[name="weather"]').find(x=>x.checked)?.value || '';
+      return {
+        date: $('#date').value || todayStr(),
+        weather,
+        weatherReason: $('#weatherReason').value.trim(),
+        innerVoice: $('#innerVoice').value.trim(),
+        painEvent: $('#painEvent').value.trim(),
+        painEmotion: $('#painEmotion').value,
+        painKindWords: $('#painKindWords').value.trim(),
+        gratitude: [$('#g1').value.trim(), $('#g2').value.trim(), $('#g3').value.trim()].filter(Boolean),
+        kindOne: $('#kindOne').value.trim(),
+        pledge: $('#pledge').value.trim(),
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    function setForm(d){
+      $('#date').value = d.date || todayStr();
+      if(d.weather){
+        const radio = $$('input[name="weather"]').find(x=>x.value===d.weather);
+        if(radio) radio.checked = true;
+      } else {
+        $$('input[name="weather"]').forEach(x=>x.checked=false);
+      }
+      $('#weatherReason').value = d.weatherReason||'';
+      $('#innerVoice').value = d.innerVoice||'';
+      $('#painEvent').value = d.painEvent||'';
+      $('#painEmotion').value = d.painEmotion||'';
+      $('#painKindWords').value = d.painKindWords||'';
+      $('#g1').value = d.gratitude?.[0]||'';
+      $('#g2').value = d.gratitude?.[1]||'';
+      $('#g3').value = d.gratitude?.[2]||'';
+      $('#kindOne').value = d.kindOne||'';
+      $('#pledge').value = d.pledge||'';
+    }
+
+    const KEY='innerDiary.v1';
+    function loadAll(){
+      try{ return JSON.parse(localStorage.getItem(KEY))||{} }catch(e){ return {} }
+    }
+    function saveAll(map){ localStorage.setItem(KEY, JSON.stringify(map)); }
+
+    function saveEntry(){
+      const data = getForm();
+      const all = loadAll();
+      all[data.date] = data;
+      saveAll(all);
+      toast('저장했어요!');
+      renderHistory();
+    }
+
+    function renderHistory(){
+      const box = $('#history');
+      box.innerHTML='';
+      const all = loadAll();
+      const dates = Object.keys(all).sort().reverse();
+      if(!dates.length){ box.innerHTML='<div class="hint">아직 기록이 없어요.</div>'; return; }
+      dates.forEach(dt=>{
+        const d = all[dt];
+        const item = document.createElement('div');
+        item.className='history-item';
+        const g = (d.gratitude||[]).map((x,i)=>`(${i+1}) ${x}`).join(' · ');
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap">
+            <div><b>${dt}</b> · <span>${d.weather||'마음 날씨 없음'}</span></div>
+            <div class="row">
+              <button class="ghost" data-load="${dt}">불러오기</button>
+              <button class="warn" data-delete="${dt}">삭제</button>
+            </div>
+          </div>
+          <div class="sub" style="margin-top:6px">고마움: ${g || '—'}</div>
+        `;
+        box.appendChild(item);
+      });
+      box.querySelectorAll('[data-load]').forEach(b=>b.addEventListener('click',e=>{
+        const dt = e.currentTarget.getAttribute('data-load');
+        const all = loadAll();
+        setForm(all[dt]||{});
+        window.scrollTo({top:0, behavior:'smooth'});
+      }));
+      box.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',e=>{
+        const dt = e.currentTarget.getAttribute('data-delete');
+        const all = loadAll();
+        if(confirm(`${dt} 기록을 삭제할까요?`)){
+          delete all[dt];
+          saveAll(all);
+          renderHistory();
+        }
+      }));
+    }
+
+    function exportBackup(){
+      const all = loadAll();
+      const blob = new Blob([JSON.stringify(all, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'inner-diary-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function shareSummary(){
+      const d=getForm();
+      const lines=[
+        `📒 내면 다이어리 (${d.date})`,
+        d.weather?`· 마음 날씨: ${d.weather}`:null,
+        d.weatherReason?`· 이유: ${d.weatherReason}`:null,
+        d.innerVoice?`· 마음의 소리: ${d.innerVoice}`:null,
+        (d.painEvent||d.painEmotion||d.painKindWords)?`· 괴로움: ${[d.painEvent,d.painEmotion,d.painKindWords].filter(Boolean).join(' / ')}`:null,
+        d.gratitude?.length?`· 고마운 순간: ${d.gratitude.join(', ')}`:null,
+        d.kindOne?`· 다정한 한마디: ${d.kindOne}`:null,
+        d.pledge?`· 내일 다짐: ${d.pledge}`:null
+      ].filter(Boolean).join('\n');
+      if(navigator.share){ navigator.share({text:lines}).catch(()=>{}); }
+      else{ navigator.clipboard.writeText(lines).then(()=>toast('요약을 클립보드에 복사했어요!')); }
+    }
+
+    function toast(msg){
+      const t=document.createElement('div');
+      t.textContent=msg; t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:10px;opacity:.92;z-index:9999;';
+      document.body.appendChild(t); setTimeout(()=>t.remove(),1600);
+    }
+
+    // init
+    renderWeather();
+    $('#date').value = todayStr();
+    renderHistory();
+
+    $('#saveBtn').addEventListener('click', saveEntry);
+    $('#clearBtn').addEventListener('click', ()=>setForm({date:$('#date').value}));
+    $('#exportBtn').addEventListener('click', exportBackup);
+    $('#shareBtn').addEventListener('click', shareSummary);
+  </script>
+</body>
+</html>
